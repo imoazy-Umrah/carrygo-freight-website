@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = '+254 711 113 430';
+const WHATSAPP_NUMBER = '+254 0000000000';
 
 const CONTACT_DETAILS = {
   phone: '',
@@ -173,7 +173,7 @@ if (/^[1-9]\d{6,14}$/.test(whatsappDigits)) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     if (link.classList.contains('whatsapp-float')) {
-      link.setAttribute('aria-label', 'Chat with Carrygo on WhatsApp (opens in a new tab)');
+      link.setAttribute('aria-label', 'Chat with Carrygo on WhatsApp');
       link.title = 'Chat with Carrygo on WhatsApp';
     }
   }
