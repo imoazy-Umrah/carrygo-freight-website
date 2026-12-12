@@ -313,3 +313,116 @@ h3 { font-size: 1.2rem; line-height: 1.25; letter-spacing: -.025em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* ============================================================
+   Header — larger, dominant logo
+   ============================================================ */
+.site-header .header-inner {
+  min-height: 112px;
+}
+
+.site-header .brand--dominant {
+  gap: 1rem;
+}
+
+.site-header .brand--dominant .brand-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.site-header .brand--dominant .brand-name {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+}
+
+@media (max-width: 850px) {
+  .site-header .header-inner {
+    min-height: 88px;
+  }
+
+  .site-header .brand--dominant .brand-logo {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+/* ============================================================
+   Where We Operate section
+   ============================================================ */
+.operations-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+.operations-figure {
+  margin: 0;
+}
+
+.operations-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.25rem;
+  object-fit: cover;
+}
+
+.operations-figure figcaption {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted, #5a6b85);
+}
+
+.operations-copy h3 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+.operations-copy address {
+  font-style: normal;
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+
+.operations-copy p {
+  margin-bottom: 1rem;
+}
+
+.operations-emails ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 1.5rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.operations-emails a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 850px) {
+  .operations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Form status message (success / error)
+   ============================================================ */
+.form-status {
+  margin-top: 1rem;
+  font-weight: 500;
+}
+
+.form-status.is-success {
+  color: #1f7a4d;
+}
+
+.form-status.is-error {
+  color: #b42318;
+}
