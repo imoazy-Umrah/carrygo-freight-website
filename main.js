@@ -1,11 +1,13 @@
-const WHATSAPP_NUMBER = '+254 0000000000';
+const WHATSAPP_NUMBER = '+254711113430';
+const WEB3FORMS_ACCESS_KEY = '61706a01-8f02-4cba-be2e-3cb632c2307b';
 
 const CONTACT_DETAILS = {
-  phone: '',
+  phone: '+254 711 113 430',
   email: 'info@carrygo.co.ke',
-  location: '',
+  location: 'Moi Avenue, P.O. Box 61780 - 80100, Mombasa, Kenya',
 };
 
+/* ---------- Header navigation ---------- */
 const header = document.querySelector('#site-header');
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#site-nav');
@@ -40,9 +42,11 @@ mobileNavigation.addEventListener('change', () => setMenu(false));
 menuButton.hidden = false;
 header.setAttribute('data-nav-ready', '');
 
+/* ---------- Active nav link on scroll ---------- */
 const navLinks = [...navigation.querySelectorAll('a:not(.button)')];
-const navSections = ['home', 'about', 'services', 'why', 'process', 'quote', 'contact']
-  .map((id) => document.getElementById(id));
+const navSections = ['home', 'about', 'services', 'why', 'process', 'where', 'quote', 'contact']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
 let navigationFrame = null;
 
 function updateActiveLink() {
@@ -55,7 +59,7 @@ function updateActiveLink() {
   }
 
   for (const link of navLinks) {
-    if (link.hash === `#${activeSection.id}`) {
+    if (activeSection && link.hash === `#${activeSection.id}`) {
       link.setAttribute('aria-current', 'location');
     } else {
       link.removeAttribute('aria-current');
@@ -74,10 +78,13 @@ window.addEventListener('resize', queueNavigationUpdate);
 window.addEventListener('pageshow', queueNavigationUpdate);
 queueNavigationUpdate();
 
+/* ---------- Quote form validation + Web3Forms submission ---------- */
 const quoteForm = document.querySelector('#quote-form');
 const fields = [...quoteForm.querySelectorAll('[required]')];
 const serviceField = document.querySelector('#service');
 const formStatus = document.querySelector('#form-status');
+const submitBtn = quoteForm.querySelector('button[type="submit"]');
+
 const missingMessages = {
   'full-name': 'Enter your full name.',
   email: 'Enter your email address.',
@@ -87,6 +94,7 @@ const missingMessages = {
   destination: 'Enter the shipment destination.',
   cargo: 'Add a brief description of your cargo.',
 };
+
 let validationAttempted = false;
 
 function fieldError(field) {
@@ -121,39 +129,77 @@ function validateField(field) {
 
 function handleFieldChange(event) {
   formStatus.textContent = '';
+  formStatus.classList.remove('is-error', 'is-success');
   if (validationAttempted && fields.includes(event.target)) validateField(event.target);
 }
 
 quoteForm.addEventListener('input', handleFieldChange);
 quoteForm.addEventListener('change', handleFieldChange);
-quoteForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  formStatus.textContent = '';
-  validationAttempted = true;
-  const invalidFields = fields.filter((field) => !validateField(field));
 
+quoteForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  formStatus.textContent = '';
+  formStatus.classList.remove('is-error', 'is-success');
+  validationAttempted = true;
+
+  const invalidFields = fields.filter((field) => !validateField(field));
   if (invalidFields.length) {
     invalidFields[0].focus();
     return;
   }
 
-  quoteForm.reset();
-  validationAttempted = false;
-  formStatus.textContent = 'Thanks for trying the demo. Your enquiry passed validation, but nothing was sent or stored.';
-  formStatus.focus();
+  const originalBtnHTML = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sending…';
+
+  const formData = new FormData(quoteForm);
+  formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.success) {
+      quoteForm.reset();
+      validationAttempted = false;
+      formStatus.classList.add('is-success');
+      formStatus.textContent = 'Thank you — your enquiry has been sent. Our team will reply shortly.';
+    } else {
+      formStatus.classList.add('is-error');
+      formStatus.textContent =
+        (data && data.message) ||
+        'We could not send your enquiry. Please try again, or call us on +254 711 113 430.';
+    }
+  } catch (error) {
+    formStatus.classList.add('is-error');
+    formStatus.textContent =
+      'Something went wrong. Please try again, or call us on +254 711 113 430.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalBtnHTML;
+    formStatus.focus();
+  }
 });
 
+/* ---------- "Enquire now" service links prefill the dropdown ---------- */
 for (const link of document.querySelectorAll('[data-service]')) {
   link.addEventListener('click', () => {
     serviceField.value = link.dataset.service;
     formStatus.textContent = '';
+    formStatus.classList.remove('is-error', 'is-success');
     if (validationAttempted) validateField(serviceField);
   });
 }
 
 quoteForm.noValidate = true;
-quoteForm.querySelector('button[type="submit"]').disabled = false;
+submitBtn.disabled = false;
 
+/* ---------- Inject contact details ---------- */
 for (const [field, value] of Object.entries(CONTACT_DETAILS)) {
   const text = value.trim();
   if (!text) continue;
@@ -165,6 +211,7 @@ for (const [field, value] of Object.entries(CONTACT_DETAILS)) {
   }
 }
 
+/* ---------- WhatsApp links ---------- */
 const whatsappDigits = WHATSAPP_NUMBER.replace(/\D/g, '');
 
 if (/^[1-9]\d{6,14}$/.test(whatsappDigits)) {
